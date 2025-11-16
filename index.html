@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Mừng sinh nhật em - My Love 💜</title>
+<meta name="theme-color" content="#d3b6ff" />
+<meta name="description" content="Tuổi 20 rực rỡ, dành tặng em." />
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700&family=Great+Vibes&family=Patrick+Hand&display=swap" rel="stylesheet">
+
+<!-- GSAP -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/TextPlugin.min.js"></script>
+
+<!-- Howler (music) -->
+<script src="https://cdn.jsdelivr.net/npm/howler@2.2.4/dist/howler.min.js"></script>
+
+<!-- Confetti -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+  :root{
+    --bg-grad: linear-gradient(180deg, #e0c3fc 0%, #8ec5fc 100%);
+    --ink: #4a3b55;
+    --accent: #ff6fa9;
+    --glass: rgba(255, 255, 255, 0.75);
+    --vh: 1vh; /* fix 100vh mobile */
+  }
+  *{
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html,body{
+    width:100%;
+    height:100%;
+    margin:0;
+    padding:0;
+    overflow:hidden;
+    font-family: 'Montserrat', sans-serif;
+    color: var(--ink);
+  }
+
+  body{
+    background-image: linear-gradient(to top, #fbc2eb 0%, #a6c1ee 100%);
+  }
+
+  .hidden { display: none !important; }
+  .full-screen {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: calc(var(--vh, 1vh) * 100);
+    overflow: hidden;
+  }
+  .center { display: flex; justify-content: center; align-items: center; }
+
+  @keyframes pulse {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.05); opacity: 0.7; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* START OVERLAY */
+  #startOverlay {
+    z-index: 9999;
+    background: radial-gradient(circle, #fff 20%, #ffe6f2 100%);
+  }
+  .start-content { text-align: center; position: relative; z-index: 2; }
+  .start-title {
+    font-family: 'Great Vibes', cursive;
+    font-size: 3.5rem;
+    color: #9b5de5;
+    margin: 0;
+    text-shadow: 0 4px 10px rgba(155,93,229,0.3);
+  }
+  .start-btn {
+    margin-top: 20px;
+    padding: 12px 30px;
+    border-radius: 50px;
+    border: none;
+    background: linear-gradient(45deg, #ff9a9e, #fad0c4);
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.2rem;
+    cursor: pointer;
+    box-shadow: 0 10px 25px rgba(255,154,158,0.5);
+    transition: transform 0.2s;
+  }
+  .start-btn:active { transform: scale(0.95); }
+
+  /* VIDEO INTRO */
+  #videoOverlay {
+    background: #000;
+    z-index: 8888;
+    display: none;
+  }
+  #introVideo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* AMBIENT SCENE (mây, bóng bay, máy bay) */
+  #ambientScene {
+    z-index: 100;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 1s ease;
+  }
+  .cloud {
+    position: absolute;
+    background: #fff;
+    border-radius: 50%;
+    opacity: 0.8;
+    filter: blur(5px);
+  }
+  .cloud::after,
+  .cloud::before {
+    content:'';
+    position: absolute;
+    background: inherit;
+    border-radius: 50%;
+  }
+  .balloon {
+    position: absolute;
+    width: 40px;
+    height: 50px;
+    border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+    box-shadow: inset -5px -5px 10px rgba(0,0,0,0.1);
+    z-index: 5;
+    animation: floatBalloon 10s linear infinite;
+  }
+  .balloon::after {
+    content:'';
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 30px;
+    background: rgba(0,0,0,0.2);
+  }
+  @keyframes floatBalloon {
+    0%{transform:translateY(110vh);}
+    100%{transform:translateY(-20vh);}
+  }
+
+  #planeContainer {
+    position: absolute;
+    top: 15%;
+    left: -100px;
+    z-index: 10;
+    pointer-events: none;
+  }
+  .plane-icon {
+    font-size: 40px;
+    transform: rotate(10deg);
+    filter: drop-shadow(0 5px 5px rgba(0,0,0,0.1));
+  }
+  .smoke {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: rgba(255,255,255,0.6);
+    border-radius: 50%;
+    filter: blur(2px);
+  }
+
+  /* MEMORIES SCENE */
+  #memoriesScene{
+    z-index: 120;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:10px;
+    backdrop-filter: blur(2px);
+  }
+  .memories-wrapper{
+    width:min(1000px, 96vw);
+    max-height: calc(var(--vh, 1vh) * 90);  /* tối đa 90% chiều cao, không ép full */
+    background:rgba(255,255,255,0.9);
+    border-radius:18px;
+    box-shadow:0 14px 35px rgba(0,0,0,0.18);
+    padding:16px 14px 12px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    overflow:hidden;
+  }
+  .memories-title{
+    margin:0;
+    font-size:1.6rem;
+    text-align:center;
+    color:#7b4ba7;
+  }
+  .memories-sub{
+    margin:0;
+    text-align:center;
+    font-size:0.95rem;
+    color:#7b6b8a;
+  }
+  .memory-card{
+    margin-top:4px;
+    display:flex;
+    gap:16px;
+    align-items:center;
+    justify-content:center;
+    padding:12px;
+    border-radius:16px;
+    background:var(--glass);
+    box-shadow:0 8px 24px rgba(0,0,0,0.12);
+    flex:1 1 auto;
+    min-height:0;
+  }
+  .memory-card.layout-right{ flex-direction: row-reverse; }
+  .memory-card.layout-left{ flex-direction: row; }
+  .memory-image-wrapper{
+    flex:1;
+    min-width:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+  }
+  .memory-image-wrapper img{
+    width:100%;
+    max-width:340px;
+    border-radius:16px;
+    object-fit:cover;
+    box-shadow:0 10px 25px rgba(0,0,0,0.2);
+  }
+  .memory-text-wrapper{
+    flex:1.1;
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  .memory-text-wrapper h3{
+    margin:0;
+    font-size:1.1rem;
+    color:#5a3e7c;
+  }
+  .memory-caption{
+    margin:0;
+    font-family:'Patrick Hand', cursive;
+    font-size:1.2rem;
+    line-height:1.6;
+    color:#444;
+    white-space:pre-wrap;
+  }
+  .memories-controls{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+    margin-top:4px;
+  }
+  .memory-dots{
+    display:flex;
+    gap:8px;
+    align-items:center;
+    flex-wrap:wrap;
+  }
+  .memory-dot{
+    width:10px;
+    height:10px;
+    border-radius:999px;
+    background:rgba(123,75,167,0.25);
+    border:none;
+    padding:0;
+    cursor:pointer;
+    transition:all 0.2s;
+  }
+  .memory-dot.active{
+    width:26px;
+    background:#7b4ba7;
+  }
+
+  @media (max-width:768px){
+    #memoriesScene{
+      padding:6px;
+      align-items:center;
+      justify-content:center;
+    }
+    .memories-wrapper{
+      width:96vw;
+      max-height: calc(var(--vh,1vh) * 90); /* vẫn có khoảng thở trên/dưới */
+      border-radius:18px;
+      box-shadow:0 10px 28px rgba(0,0,0,0.18);
+      padding:10px 10px 8px;
+      gap:6px;
+    }
+    .memories-title{
+      font-size:1.35rem;
+    }
+    .memories-sub{
+      font-size:0.85rem;
+    }
+    .memory-card,
+    .memory-card.layout-right,
+    .memory-card.layout-left{
+      flex-direction:column;
+      padding:8px;
+      gap:8px;
+    }
+    .memory-image-wrapper{
+      flex:0 0 auto;
+    }
+    .memory-image-wrapper img{
+      max-width:100%;
+      max-height: calc(var(--vh,1vh) * 40); /* vẫn to nhưng không chiếm hết */
+      object-fit:cover;
+      border-radius:14px;
+    }
+    .memory-text-wrapper{
+      flex:1 1 auto;
+      width:100%;
+      padding:2px 2px 0;
+    }
+    .memory-caption{
+      font-size:1.05rem;
+      line-height:1.55;
+    }
+    .memories-controls{
+      margin-top:0;
+      margin-bottom:2px;
+    }
+  }
+
+  /* ENVELOPE */
+  #envelopeContainer {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 250;
+    perspective: 1000px;
+    cursor: pointer;
+    display: none;
+  }
+
+  .envelope-wrapper {
+    width: 300px;
+    height: 200px;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.6s ease;
+  }
+  .envelope-wrapper:hover { transform: scale(1.05); }
+
+  .envelope-body {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    background: #f3d1f4;
+    border-radius: 0 0 10px 10px;
+    z-index: 2;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  }
+  .envelope-lid {
+    position: absolute;
+    top: 0;
+    width: 100%;
+    height: 100px;
+    background: #eebef0;
+    transform-origin: top;
+    z-index: 4;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.2s;
+  }
+  .envelope-lid.open {
+    transform: rotateX(180deg);
+    z-index: 1;
+  }
+  .envelope-pocket {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    background: #e0a8e3;
+    clip-path: polygon(0 100%, 100% 100%, 100% 0, 50% 50%, 0 0);
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .letter-preview {
+    position: absolute;
+    bottom: 10px;
+    left: 15px;
+    right: 15px;
+    height: 180px;
+    background: #fff;
+    border-radius: 5px;
+    z-index: 2;
+    transition: transform 1s ease;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 -2px 5px rgba(0,0,0,0.05);
+  }
+  .letter-preview p {
+    font-family: 'Great Vibes';
+    font-size: 24px;
+    color: #dba4e3;
+    margin: 0;
+  }
+  .letter-preview.pulled {
+    transform: translateY(-220px);
+    z-index: 5;
+  }
+
+  /* LETTER OVERLAY */
+  #letterOverlay {
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(8px);
+    z-index: 300;
+    display: none;
+    flex-direction: column;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .letter-paper {
+    width: min(600px, 90vw);
+    background: #fffdf7;
+    padding: 40px 30px;
+    border-radius: 10px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    position: relative;
+    background-image: radial-gradient(#eee 15%, transparent 16%), radial-gradient(#eee 15%, transparent 16%);
+    background-size: 20px 20px;
+  }
+  .letter-content {
+    font-family: 'Patrick Hand', cursive;
+    font-size: 1.3rem;
+    line-height: 1.8;
+    color: #555;
+    white-space: pre-wrap;
+    min-height: 200px;
+  }
+
+  /* MUTE BUTTON */
+  #muteBtn {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+    opacity: 0.8;
+    cursor: pointer;
+    background: #fff;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    border: none;
+  }
+</style>
+</head>
+<body>
+
+  <!-- START OVERLAY -->
+  <div id="startOverlay" class="full-screen center">
+    <div class="start-content">
+      <h1 class="start-title">Happy Birthday</h1>
+      <p style="font-size: 1.2rem; color: #777;">Anh có một chút đáng iu dành cho em</p>
+      <button class="start-btn" id="startBtn">Bắt đầu ngay nhé ✨</button>
+    </div>
+  </div>
+
+  <!-- VIDEO INTRO -->
+  <div id="videoOverlay" class="full-screen center">
+    <video id="introVideo" src="start.mov" playsinline></video>
+  </div>
+
+  <!-- AMBIENT BACKGROUND -->
+  <div id="ambientScene" class="full-screen">
+    <div id="cloudLayer"></div>
+    <div id="planeContainer">
+      <div class="plane-icon">✈️</div>
+    </div>
+    <div id="balloonLayer"></div>
+  </div>
+
+  <!-- MEMORIES (AUTO SLIDE) -->
+  <div id="memoriesScene" class="full-screen center hidden">
+    <div class="memories-wrapper">
+      <h2 class="memories-title">Những ngày iu nhau của tụi mình</h2>
+      <p class="memories-sub">Mỗi tấm hình là mỗi câu chuyện khác nhau, đánh dấu từng cột mốc quan trọng 💌</p>
+
+      <div id="memoryCard" class="memory-card layout-left">
+        <div class="memory-image-wrapper">
+          <img id="memoryImage" src="" alt="Kỷ niệm của tụi mình">
+        </div>
+        <div class="memory-text-wrapper">
+          <h3 id="memoryTitle"></h3>
+          <p id="memoryCaption" class="memory-caption"></p>
+        </div>
+      </div>
+
+      <div class="memories-controls">
+        <div id="memoryDots" class="memory-dots"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENVELOPE -->
+  <div id="envelopeContainer">
+    <div class="envelope-wrapper" id="envelope">
+      <div class="envelope-lid" id="envLid"></div>
+      <div class="letter-preview" id="envPaper">
+        <p>❤️</p>
+      </div>
+      <div class="envelope-pocket"></div>
+      <div class="envelope-body"></div>
+    </div>
+    <div style="text-align: center; margin-top: 120px; color: #543a6f; font-weight: bold; animation: pulse 1s infinite;">Chạm vào thư 💌</div>
+  </div>
+
+  <!-- LETTER OVERLAY -->
+  <div id="letterOverlay" class="full-screen center">
+    <div class="letter-paper">
+      <div class="letter-content" id="typewriterText"></div>
+      <div style="text-align: right; margin-top: 15px; font-weight: bold; color: #ff6fa9;">— anh Dương —</div>
+    </div>
+  </div>
+
+  <!-- MUTE BUTTON -->
+  <button id="muteBtn">🔇</button>
+
+<script>
+  // fix 100vh mobile
+  function setVH() {
+    const vh = window.innerHeight * 0.01;
+    document.documentElement.style.setProperty('--vh', `${vh}px`);
+  }
+  setVH();
+  window.addEventListener('resize', setVH);
+  window.addEventListener('orientationchange', setVH);
+
+  gsap.registerPlugin(TextPlugin);
+
+  const CONFIG = {
+    introVideo: 'start.mov',
+    bgMusic: 'background.mp3',
+    memories: [
+      {
+        image: "images/memory1.JPG",
+        title: "Lần đầu tiên tụi mình đi chơi cùng nhau",
+        text: "Uầy, lúc đó hồi hộp lắm, đi cắt tóc về xong sửa soạn từ chiều sớm á! May mà buổi đầu vẫn OKI hehe",
+        layout: "left"
+      },
+      {
+        image: "images/memory2.JPG",
+        title: "Buổi thứ hai nhe",
+        text: "Hôm ni ngồi nói chuyện tới 3h luôn em hen. Nói cái gì vậy ta? Hôm đó chỉ dám nắm tay thui à hihi",
+        layout: "right"
+      },
+      {
+        image: "images/memory3.PNG",
+        title: "Buổi thứ n",
+        text: "Bữa này đặc biệt nha. Hai mình ngồi cửa sổ ngắm mưa nà, anh chém nhiều quá lun, em thì chăm chú nghe anh nói hehe.",
+        layout: "left"
+      },
+      {
+        image: "images/memory4.png",
+        title: "Ngày em ốm",
+        text: "Trời ơi, ngày ni em ốm. Ngủ từ 7h tối hôm đó tới trưa hôm sau lun. Anh lo quá trời, trưa vội chạy qua dẫn đi ăn với mua thuốc uống liền. Ghệ mình thì mình chăm ahihi!!",
+        layout: "right"
+      },
+      {
+        image: "images/memory5.png",
+        title: "Đi đánh cầu lông về xong ghé cắt tóc",
+        text: "Hôm ni mình đánh cầu lông về, ghé mua cho em trà tắc rùi em chờ anh cắt tóc nà. Tóc mới đẹp hong em? kkk. Ảnh này thì mới đây thui nhưng mà cũng vuiii",
+        layout: "left"
+      },
+      {
+        image: "images/memory6.PNG",
+        title: "Một trong những tấm anh thích nhất",
+        text: "Ngày mình đi Kong. Anh kể chuyện của bạn anh, em chăm chú nghe kể chuyện. Bữa ni quên ôm em đi, tồi quá huhuuu. Nhưng mà tấm này đẹp nha.",
+        layout: "right"
+      },
+      {
+        image: "images/memory7.JPG",
+        title: "Ăn cưm cùng nhau ở trường nà",
+        text: "Nếu hỏi anh tấm nào anh thích nhất thì là tấm này nha, trời ơi, chuyện chưa lâu mà sao nhìn nó hoài niệm vậy? Siêu ưng",
+        layout: "left"
+      },
+      {
+        image: "images/memory8.jpg",
+        title: "81 days",
+        text: "81 ngày rùi á, cùng nhau tiến tới cột mốc 810, 8100, 81000,.. days nào.",
+        layout: "left"
+      }
+    ],
+    letterContent:
+`Gửi em bé nhỏ nhân ngày sinh nhật.
+Cái này anh làm cho em là độc nhất vô nhị đó nhe, anh sửa đi sửa lại nhiều lắm, chắc chỉ thua thời gian anh viết thư tay cho em.
+"Một đời" là bài tủ của em, và giờ nó cũng là bài tủ của anh rồi. Nên anh quyết định chọn nó làm nhạc nền.
+
+Chúc em bước sang tuổi 20 rực rỡ, lạc quan và yêu đời hơn (xinh đẹp thì quá rồi).
+
+Cảm ơn vì đã gặp được nhau. Anh mong rằng, dù thế giới ngoài kia có phức tạp thế nào,
+thì khi về bên anh, em sẽ luôn thấy bình yên.
+
+Chúc em tuổi mới đạt được mọi điều em mơ ước,
+không vì biến cố mà trưởng thành, chỉ vì hạnh phúc mà lớn lên. Chúc em những tháng ngày sau luôn cười.
+
+Yêu em nhiều!`
+  };
+
+  let soundOn = false;
+  const bgSound = new Howl({
+    src: [CONFIG.bgMusic],
+    loop: true,
+    volume: 0.6,
+    html5: true,
+    preload: true
+  });
+
+  const dom = {
+    startOverlay: document.getElementById('startOverlay'),
+    startBtn: document.getElementById('startBtn'),
+    videoOverlay: document.getElementById('videoOverlay'),
+    introVideo: document.getElementById('introVideo'),
+    ambientScene: document.getElementById('ambientScene'),
+    plane: document.getElementById('planeContainer'),
+    letterOverlay: document.getElementById('letterOverlay'),
+    letterText: document.getElementById('typewriterText'),
+    envelopeContainer: document.getElementById('envelopeContainer'),
+    envLid: document.getElementById('envLid'),
+    envPaper: document.getElementById('envPaper'),
+    muteBtn: document.getElementById('muteBtn'),
+    memoriesScene: document.getElementById('memoriesScene'),
+    memoryCard: document.getElementById('memoryCard'),
+    memoryImage: document.getElementById('memoryImage'),
+    memoryTitle: document.getElementById('memoryTitle'),
+    memoryCaption: document.getElementById('memoryCaption'),
+    memoryDots: document.getElementById('memoryDots')
+  };
+
+  let currentMemoryIndex = 0;
+  let autoMemoryTimer = null;
+
+  // START
+  dom.startBtn.addEventListener('click', () => {
+    soundOn = true;
+    dom.muteBtn.textContent = '🔊';
+
+    gsap.to(dom.startOverlay, {
+      opacity: 0,
+      duration: 0.5,
+      onComplete: () => {
+        dom.startOverlay.classList.add('hidden');
+        playIntroVideo();
+      }
+    });
+  });
+
+  dom.muteBtn.addEventListener('click', () => {
+    soundOn = !soundOn;
+    dom.muteBtn.textContent = soundOn ? '🔊' : '🔇';
+    if (soundOn) {
+      if (!bgSound.playing()) bgSound.play();
+    } else {
+      bgSound.pause();
+    }
+  });
+
+  // INTRO VIDEO
+  function playIntroVideo() {
+    dom.videoOverlay.style.display = 'flex';
+    dom.introVideo.currentTime = 0;
+    dom.introVideo.muted = false;
+
+    const p = dom.introVideo.play();
+    if (p !== undefined) {
+      p.catch(() => {
+        dom.introVideo.muted = true;
+        dom.introVideo.play();
+      });
+    }
+
+    dom.introVideo.onended = endVideoPhase;
+  }
+
+  function endVideoPhase() {
+    if (dom.videoOverlay.style.display === 'none') return;
+    gsap.to(dom.videoOverlay, {
+      opacity: 0,
+      duration: 1,
+      onComplete: () => {
+        dom.videoOverlay.style.display = 'none';
+        dom.introVideo.pause();
+        startAmbientPhase();
+      }
+    });
+  }
+
+  // AMBIENT + MEMORIES
+  function startAmbientPhase() {
+    if (soundOn) {
+      bgSound.play();
+      bgSound.fade(0, 0.6, 2000);
+    }
+
+    dom.ambientScene.classList.remove('hidden');
+    dom.ambientScene.style.visibility = 'visible';
+    dom.ambientScene.style.opacity = 1;
+
+    initClouds();
+    initBalloons();
+    animatePlane();
+
+    showMemories();
+  }
+
+  function initClouds() {
+    const layer = document.getElementById('cloudLayer');
+    for (let i = 0; i < 5; i++) {
+      let c = document.createElement('div');
+      c.className = 'cloud';
+      let w = 100 + Math.random() * 150;
+      c.style.width = w + 'px';
+      c.style.height = (w * 0.6) + 'px';
+      c.style.top = (Math.random() * 60) + '%';
+      c.style.left = -200 + 'px';
+      layer.appendChild(c);
+
+      gsap.to(c, {
+        x: window.innerWidth + 300,
+        duration: 25 + Math.random() * 20,
+        repeat: -1,
+        ease: "none",
+        delay: Math.random() * -20
+      });
+    }
+  }
+
+  function initBalloons() {
+    const layer = document.getElementById('balloonLayer');
+    setInterval(() => {
+      let b = document.createElement('div');
+      b.className = 'balloon';
+      b.style.left = (10 + Math.random() * 80) + '%';
+      b.style.background = `hsl(${Math.random() * 60 + 300}, 70%, 70%)`;
+      layer.appendChild(b);
+      setTimeout(() => b.remove(), 10000);
+    }, 800);
+  }
+
+  function animatePlane() {
+    const pathW = window.innerWidth + 200;
+    const tl = gsap.timeline({ repeat: -1 });
+
+    tl.fromTo(dom.plane,
+      { x: -150, y: '20vh' },
+      {
+        x: pathW,
+        y: '15vh',
+        duration: 15,
+        ease: "none"
+      }
+    );
+    tl.to({}, { duration: 5 });
+  }
+
+  // MEMORIES (AUTO SLIDE + DOT NAV)
+  function showMemories() {
+    dom.memoriesScene.classList.remove('hidden');
+    dom.memoriesScene.style.display = 'flex';
+
+    gsap.from(dom.memoriesScene, {
+      opacity: 0,
+      scale: 0.97,
+      duration: 1,
+      ease: "power2.out"
+    });
+
+    buildMemoryDots();
+    currentMemoryIndex = 0;
+    showMemory(currentMemoryIndex, 1, true);
+  }
+
+  function buildMemoryDots() {
+    dom.memoryDots.innerHTML = "";
+    CONFIG.memories.forEach((_, idx) => {
+      const dot = document.createElement('button');
+      dot.className = 'memory-dot';
+      dot.dataset.index = idx;
+      dot.addEventListener('click', () => {
+        if (idx === currentMemoryIndex) return;
+        const direction = idx > currentMemoryIndex ? 1 : -1;
+        slideToMemory(idx, direction);
+      });
+      dom.memoryDots.appendChild(dot);
+    });
+  }
+
+  function updateDots() {
+    const dots = dom.memoryDots.querySelectorAll('.memory-dot');
+    dots.forEach((dot, idx) => {
+      dot.classList.toggle('active', idx === currentMemoryIndex);
+    });
+  }
+
+  function scheduleAutoNext() {
+    clearTimeout(autoMemoryTimer);
+    autoMemoryTimer = setTimeout(() => {
+      if (currentMemoryIndex < CONFIG.memories.length - 1) {
+        slideToMemory(currentMemoryIndex + 1, 1);
+      } else {
+        // Đã ở cảnh cuối -> sang phong thư
+        gsap.to(dom.memoriesScene, {
+          opacity: 0,
+          duration: 0.7,
+          onComplete: () => {
+            dom.memoriesScene.style.display = 'none';
+            showEnvelope();
+          }
+        });
+      }
+    }, 9000); // 9s mỗi cảnh
+  }
+
+  function slideToMemory(newIndex, direction) {
+    clearTimeout(autoMemoryTimer);
+    gsap.to(dom.memoryCard, {
+      opacity: 0,
+      x: direction * -80,
+      scale: 0.97,
+      duration: 0.5,
+      ease: "power2.in",
+      onComplete: () => {
+        currentMemoryIndex = newIndex;
+        showMemory(currentMemoryIndex, direction, false);
+      }
+    });
+  }
+
+  function showMemory(index, direction = 1, isInitial = false) {
+    const m = CONFIG.memories[index];
+    if (!m) return;
+
+    dom.memoryCard.classList.remove('layout-left', 'layout-right');
+    dom.memoryCard.classList.add(m.layout === 'right' ? 'layout-right' : 'layout-left');
+
+    dom.memoryImage.src = m.image;
+    dom.memoryTitle.textContent = m.title;
+    dom.memoryCaption.textContent = "";
+
+    // kill tween cũ để zoom lại từ đầu mỗi cảnh
+    gsap.killTweensOf(dom.memoryCard);
+    gsap.killTweensOf(dom.memoryImage);
+
+    const fromConfig = isInitial
+      ? { opacity: 0, y: 40, scale: 0.94 }
+      : { opacity: 0, x: direction * 80, scale: 0.94 };
+
+    const toConfig = isInitial
+      ? { opacity: 1, y: 0, scale: 1.02, duration: 0.8, ease: "power2.out" }
+      : { opacity: 1, x: 0, scale: 1.02, duration: 0.7, ease: "power2.out" };
+
+    gsap.fromTo(dom.memoryCard, fromConfig, toConfig);
+
+    // zoom nhẹ cho ảnh trong vài giây
+    gsap.fromTo(dom.memoryImage,
+      { scale: 0.98 },
+      { scale: 1.04, duration: 7, ease: "power1.out" }
+    );
+
+    gsap.to(dom.memoryCaption, {
+      duration: 3.5,
+      text: m.text,
+      ease: "none",
+      delay: 0.2
+    });
+
+    updateDots();
+    scheduleAutoNext();
+  }
+
+  // ENVELOPE
+  function showEnvelope() {
+    dom.envelopeContainer.style.display = 'block';
+    gsap.from(dom.envelopeContainer, {
+      y: 100,
+      opacity: 0,
+      duration: 1.5,
+      ease: "back.out(1.7)"
+    });
+  }
+
+  dom.envelopeContainer.addEventListener('click', openEnvelope);
+
+  function openEnvelope() {
+    dom.envLid.classList.add('open');
+
+    setTimeout(() => {
+      dom.envPaper.classList.add('pulled');
+
+      setTimeout(() => {
+        gsap.to(dom.envelopeContainer, {
+          opacity: 0,
+          scale: 1.5,
+          duration: 0.8,
+          ease: "power2.in",
+          onComplete: () => {
+            dom.envelopeContainer.style.display = 'none';
+            showFullLetter();
+          }
+        });
+      }, 800);
+    }, 600);
+  }
+
+  // LETTER
+  function showFullLetter() {
+    dom.letterOverlay.style.display = 'flex';
+    gsap.to(dom.letterOverlay, { opacity: 1, duration: 1 });
+
+    dom.letterText.textContent = "";
+    gsap.to(dom.letterText, {
+      duration: 7,
+      text: CONFIG.letterContent,
+      ease: "none",
+      delay: 0.5
+    });
+
+    confetti({
+      particleCount: 80,
+      spread: 70,
+      origin: { y: 0.6 },
+      colors: ['#ff6fa9', '#d3b6ff', '#fff']
+    });
+  }
+</script>
+</body>
+</html>
